@@ -1,0 +1,42 @@
+{
+  "name": "power-line-monitoring-mpit",
+  "version": "1.0.0",
+  "description": "Power Line Maintenance Monitoring System with AI-powered analysis",
+  "main": "index.js",
+  "scripts": {
+    "dev": "concurrently \"npm run dev:web-ui\" \"npm run dev:api-gateway\" \"npm run dev:ai-service\"",
+    "dev:web-ui": "cd services/web-ui && npm start",
+    "dev:api-gateway": "cd services/api-gateway && npm start",
+    "dev:ai-service": "cd services/ai-service && python ai_service.py",
+    "build": "npm run build:web-ui",
+    "build:web-ui": "cd services/web-ui && npm run build",
+    "start": "docker-compose up -d",
+    "stop": "docker-compose down",
+    "clean": "docker-compose down -v && docker system prune -f",
+    "logs": "docker-compose logs -f",
+    "install:all": "npm install && cd services/web-ui && npm install && cd ../api-gateway && npm install",
+    "test": "npm run test:web-ui && npm run test:api-gateway",
+    "test:web-ui": "cd services/web-ui && npm test",
+    "test:api-gateway": "cd services/api-gateway && npm test"
+  },
+  "keywords": [
+    "power-line",
+    "monitoring",
+    "ai",
+    "segmentation",
+    "react",
+    "nodejs",
+    "python",
+    "yolo",
+    "sam"
+  ],
+  "author": "MPIT Team",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "workspaces": [
+    "services/web-ui",
+    "services/api-gateway"
+  ]
+}

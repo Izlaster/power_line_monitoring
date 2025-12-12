@@ -1,0 +1,58 @@
+services:
+  web-ui:
+    build:
+      context: ./services/web-ui
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"
+    depends_on:
+      - api-gateway
+    env_file:
+      - .env
+    environment:
+      - REACT_APP_API_URL=${REACT_APP_API_URL:-http://localhost:5000}
+    networks:
+      - app-network
+
+  api-gateway:
+    build:
+      context: ./services/api-gateway
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./data/sessions:/app/sessions
+      - ./data/uploads:/app/uploads
+      - ./models/yolov8s.pt:/app/yolov8s.pt
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+      - AI_SERVICE_URL=${AI_SERVICE_URL:-http://ai-service:5001}
+    networks:
+      - app-network
+
+  ai-service:
+    build:
+      context: ./services/ai-service
+      dockerfile: Dockerfile
+    ports:
+      - "5001:5001"
+    volumes:
+      - ./models:/app/models
+      - ./data/sessions:/app/sessions
+      - ./services/ai-service:/app
+    environment:
+      - PYTHONUNBUFFERED=1
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  sessions:
+    driver: local
+  uploads:
+    driver: local
